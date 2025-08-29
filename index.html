@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elena Deneva - Digital Marketing Professional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #334155;
+        }
+
+        .header {
+            background: #ffffff;
+            padding: 2rem;
+            text-align: center;
+            color: #1e293b;
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            color: #64748b;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        .chat-container {
+            flex: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 200px);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .message {
+            margin-bottom: 1.5rem;
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message.assistant {
+            text-align: left;
+        }
+
+        .message-bubble {
+            display: inline-block;
+            max-width: 80%;
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            word-wrap: break-word;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .message.user .message-bubble {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .message.assistant .message-bubble {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+        }
+
+        .typing-indicator {
+            display: none;
+            text-align: left;
+        }
+
+        .typing-indicator .message-bubble {
+            background: #f0f2f5;
+            border: 1px solid #e1e5e9;
+            padding: 1rem 1.5rem;
+        }
+
+        .typing-dots {
+            display: inline-block;
+        }
+
+        .typing-dots span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #999;
+            margin: 0 2px;
+            animation: typingDots 1.4s infinite ease-in-out;
+        }
+
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        .input-area {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            gap: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .chat-input {
+            flex: 1;
+            border: none;
+            padding: 0.875rem 1rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: #f8fafc;
+            outline: none;
+            transition: all 0.2s ease;
+            border: 1px solid #e2e8f0;
+        }
+
+        .chat-input:focus {
+            background: #ffffff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .send-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.875rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .send-btn:hover {
+            background: #2563eb;
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #94a3b8;
+        }
+
+        .suggested-questions {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .suggested-questions h3 {
+            margin-bottom: 1rem;
+            color: #1e293b;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .question-btn {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            padding: 0.75rem 1rem;
+            margin: 0.25rem 0.25rem 0.25rem 0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+
+        .question-btn:hover {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        .welcome-message {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            color: #333;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes typingDots {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2rem; }
+            .header p { font-size: 1rem; }
+            .chat-container { padding: 1rem; height: calc(100vh - 160px); }
+            .message-bubble { max-width: 90%; }
+            .input-area { flex-direction: column; }
+            .send-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Elena's Portfolio Assistant</h1>
+        <p>👋 Hi there! I'm Elena's AI assistant. Ask me anything about her experience, skills, or why she'd be perfect for your team!</p>
+    </div>
+
+    <div class="chat-container">
+        <div class="suggested-questions">
+            <h3>💬 Try asking me about:</h3>
+            <button class="question-btn" onclick="askQuestion('What makes Elena ideal for lifecycle marketing roles?')">What makes Elena ideal for lifecycle marketing roles?</button>
+            <button class="question-btn" onclick="askQuestion('Tell me about Elena\'s Salesforce expertise')">Tell me about Elena's Salesforce expertise</button>
+            <button class="question-btn" onclick="askQuestion('What are Elena\'s key achievements?')">What are Elena's key achievements?</button>
+            <button class="question-btn" onclick="askQuestion('Why would Elena be great for a startup environment?')">Why would Elena be great for a startup environment?</button>
+            <button class="question-btn" onclick="askQuestion('What\'s Elena\'s approach to A/B testing?')">What's Elena's approach to A/B testing?</button>
+            <button class="question-btn" onclick="askQuestion('How does Elena handle cross-functional collaboration?')">How does Elena handle cross-functional collaboration?</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+        </div>
+
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="message-bubble">
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Ask me anything about Elena..." onkeypress="handleKeyPress(event)">
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const typingIndicator = document.getElementById('typingIndicator');
+
+        // Knowledge base with conversational responses
+        const responses = {
+            // Lifecycle Marketing & Campaign Management
+            'lifecycle': `Elena is absolutely perfect for lifecycle marketing roles! She's spent over 7 years crafting sophisticated customer journeys and nurture programs. In her current senior role at George Brown College, she's designed and executed over 50 customer experience journeys, managing high-volume campaigns across email and SMS.
+
+What I love about Elena's approach is that she doesn't just send emails - she creates entire ecosystems of engagement. She's built complex segmentation strategies, re-engagement campaigns, and automated workflows that drive real business results. And honestly, she's a bit of a testing nerd in the best way possible - A/B testing, multivariate testing, you name it. She genuinely gets excited about data insights!`,
+
+            'campaigns': `Elena's campaign management experience is really impressive! She's managed thousands of email deployments to segmented audiences, but what's cool is how she always focuses on personalization and performance optimization.
+
+In her senior role at George Brown, she leads A/B and multivariate testing initiatives that have significantly improved open rates and engagement metrics. One of my favorite examples is how she implemented personalized dynamic video thumbnails - and wow, did that drive engagement! Her approach is always thinking about the big picture, considering the entire customer journey rather than just individual touchpoints.`,
+
+            'salesforce': `Oh, Elena is definitely a Salesforce powerhouse! She has deep expertise across the entire SF ecosystem - Salesforce CRM, Marketing Cloud, and Account Engagement (Pardot). But here's what's really cool about her - she's not just someone who uses these tools, she's the person who drives technological advancement and implementation.
+
+In her current senior position, she's managed complex integrations, built sophisticated automation workflows, and optimized entire tech stacks for better performance. She's consistently improved operational efficiency and personalization capabilities through strategic platform management.`,
+
+            'pardot': `Elena knows Pardot (Account Engagement) inside and out! She's implemented complex email marketing journeys and automations, automated key marketing processes, segments, and workflows. She's particularly skilled at optimizing lead conversion rates and improving engagement through strategic automation.
+
+Her experience includes everything from initial setup and testing to ongoing optimization based on performance data. She's built nurture programs that automatically move prospects through the funnel while maintaining that personal touch.`,
+
+            'startup': `Elena would thrive in a startup environment! She has that perfect combination of entrepreneurial spirit and execution excellence. She's actually a co-founder of PremiumTeas.ca, where she's led two e-commerce platform launches and managed the entire digital experience.
+
+She's comfortable wearing multiple hats, moving fast, and adapting quickly. Her experience includes working in cross-functional teams, managing projects with agile methodologies, and implementing solutions with limited resources. She's self-driven, data-obsessed, and has that crucial 'test and learn' mentality that startups need.`,
+
+            'testing': `Elena's approach to A/B testing is methodical and insight-driven. She doesn't just run tests - she designs experiments that uncover meaningful customer insights. She's tested everything from creative designs and email content to cadence and timing.
+
+Her process involves establishing rigorous testing frameworks, analyzing performance data, and translating insights into actionable recommendations. She's particularly skilled at multivariate testing for complex campaigns, always focusing on statistical significance and real business impact.`,
+
+            'collaboration': `Elena is fantastic at cross-functional collaboration - it's honestly one of her superpowers! In her senior role at George Brown College, she works seamlessly with Web teams, ITS, Recruitment, and Divisional Marketing to optimize the entire user experience.
+
+She's one of those rare marketers who can speak everyone's language - she can translate technical requirements for the dev team, align stakeholders on brand messaging, and keep everyone focused on the same goals. Plus, with her Agile Project Management certification (which she's currently wrapping up), she really knows how to keep complex, multi-team projects running smoothly.`,
+
+            'achievements': `Elena has some impressive achievements under her belt! She's designed and executed over 50 customer experience journeys, deployed thousands of targeted emails, and consistently improved engagement metrics through strategic testing.
+
+One standout achievement was implementing personalized dynamic video thumbnails that led to significant engagement increases. She's also led technological advancement projects that enhanced personalization capabilities and operational efficiency. Plus, she's successfully managed two e-commerce platform launches and a website migration for her own business.`,
+
+            'skills': `Elena brings a comprehensive skill set that's perfectly suited for modern marketing challenges. Her technical expertise includes Salesforce ecosystem mastery, marketing automation, HTML editing capabilities, and advanced analytics.
+
+But what really sets her apart is her strategic thinking combined with hands-on execution. She can develop high-level customer engagement strategies and then personally implement every detail. She's also continuously upskilling - currently pursuing Agile Project Management certification and constantly learning new platforms and techniques.`,
+
+            'experience': `With over 7 years in digital marketing, Elena has deep experience across the entire customer lifecycle. She's worked in diverse environments - from startups to established institutions - giving her adaptability and broad perspective.
+
+Her experience spans everything from strategic campaign planning to technical implementation. She's managed high-volume programs, led cross-functional projects, and driven technological implementations. What's particularly valuable is her combination of B2B and B2C experience, plus her entrepreneurial background.`,
+
+            'manulife': `Elena would be an excellent fit for Manulife! Her experience with large-scale, data-driven campaigns and regulatory compliance (she's worked with CASL, GDPR, and AODA requirements) makes her well-suited for the financial services environment.
+
+Her ability to create personalized customer experiences while maintaining compliance standards is exactly what Manulife needs. Plus, her cross-functional collaboration skills and experience with complex organizational structures would help her integrate seamlessly with their teams.`,
+
+            'creative': `Elena would bring tremendous value to Creative Niche! Her combination of creative strategic thinking and technical execution is exactly what agencies need. She's worked on innovative campaigns like personalized dynamic video thumbnails and has experience managing creative processes with copywriters and design teams.
+
+Her agency-style project management skills, ability to handle multiple client needs, and experience with diverse industries (from cosmetics to education to e-commerce) make her incredibly versatile for agency work.`,
+
+            'marketers': `Elena is perfect for Marketers on Demand! Her consultant-style experience managing complex client needs, combined with her technical expertise in Salesforce Marketing Cloud, aligns perfectly with their service model.
+
+She has that crucial ability to quickly understand different business models and implement solutions that drive results. Her experience leading technological implementations and training teams would be invaluable for helping clients optimize their marketing operations.`,
+
+            'data': `Elena is genuinely data-obsessed in the best way! She doesn't just collect data - she transforms it into actionable insights. She regularly creates detailed reports using database and engagement insights to guide strategic decisions and presents findings to senior leadership.
+
+Her approach involves continuous monitoring, segmentation analysis, database hygiene practices, and performance optimization based on real metrics. She's particularly skilled at identifying patterns that drive business growth and translating complex data into compelling business cases.`,
+
+            'journey': `Customer journey development is where Elena really shines! She's designed and executed over 50 customer experience journeys, each one carefully crafted to deliver relevant content while driving conversion and revenue.
+
+Her approach is holistic - she considers every touchpoint, designs for different customer segments and lifecycle stages, and continuously optimizes based on performance data. She's particularly skilled at creating journeys that feel personal and valuable to customers while achieving business objectives.`,
+
+            'default': `That's a great question! Elena brings over 7 years of digital marketing expertise with deep specialization in customer lifecycle management, marketing automation, and cross-functional project leadership.
+
+She's currently in a senior role as Digital Engagement Specialist at George Brown College, where she manages sophisticated email and SMS campaigns using Salesforce Marketing Cloud and Pardot. She's also an entrepreneur - co-founding PremiumTeas.ca where she handles all the digital experience management.
+
+What I think makes Elena really special is how she combines strategic thinking with hands-on execution. She can develop complex customer journey strategies and then personally implement every technical detail. What would you like to know more about?`
+        };
+
+        function addMessage(content, isUser = false) {
+            const message = document.createElement('div');
+            message.className = `message ${isUser ? 'user' : 'assistant'}`;
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.innerHTML = content;
+            
+            message.appendChild(bubble);
+            chatMessages.appendChild(message);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTyping() {
+            typingIndicator.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTyping() {
+            typingIndicator.style.display = 'none';
+        }
+
+        function getResponse(question) {
+            const lowerQuestion = question.toLowerCase();
+            
+            // Check for specific keywords and return appropriate responses
+            if (lowerQuestion.includes('lifecycle') || lowerQuestion.includes('nurture') || lowerQuestion.includes('customer journey')) {
+                return responses.lifecycle;
+            } else if (lowerQuestion.includes('campaign') || lowerQuestion.includes('email marketing')) {
+                return responses.campaigns;
+            } else if (lowerQuestion.includes('salesforce') && !lowerQuestion.includes('pardot')) {
+                return responses.salesforce;
+            } else if (lowerQuestion.includes('pardot') || lowerQuestion.includes('account engagement')) {
+                return responses.pardot;
+            } else if (lowerQuestion.includes('startup') || lowerQuestion.includes('fast-paced') || lowerQuestion.includes('entrepreneurial')) {
+                return responses.startup;
+            } else if (lowerQuestion.includes('test') || lowerQuestion.includes('a/b') || lowerQuestion.includes('multivariate')) {
+                return responses.testing;
+            } else if (lowerQuestion.includes('collaboration') || lowerQuestion.includes('cross-functional') || lowerQuestion.includes('team')) {
+                return responses.collaboration;
+            } else if (lowerQuestion.includes('achievement') || lowerQuestion.includes('accomplishment') || lowerQuestion.includes('success')) {
+                return responses.achievements;
+            } else if (lowerQuestion.includes('skill') || lowerQuestion.includes('expertise') || lowerQuestion.includes('competenc')) {
+                return responses.skills;
+            } else if (lowerQuestion.includes('experience') || lowerQuestion.includes('background')) {
+                return responses.experience;
+            } else if (lowerQuestion.includes('manulife')) {
+                return responses.manulife;
+            } else if (lowerQuestion.includes('creative niche')) {
+                return responses.creative;
+            } else if (lowerQuestion.includes('marketers on demand')) {
+                return responses.marketers;
+            } else if (lowerQuestion.includes('data') || lowerQuestion.includes('analytics') || lowerQuestion.includes('insight')) {
+                return responses.data;
+            } else if (lowerQuestion.includes('journey') || lowerQuestion.includes('customer experience')) {
+                return responses.journey;
+            } else {
+                return responses.default;
+            }
+        }
+
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // Disable input while processing
+            sendBtn.disabled = true;
+            chatInput.disabled = true;
+
+            // Add user message
+            addMessage(message, true);
+            chatInput.value = '';
+
+            // Show typing indicator
+            showTyping();
+
+            // Simulate typing delay
+            setTimeout(() => {
+                hideTyping();
+                const response = getResponse(message);
+                addMessage(response);
+                
+                // Re-enable input
+                sendBtn.disabled = false;
+                chatInput.disabled = false;
+                chatInput.focus();
+            }, 1500 + Math.random() * 1000); // Random delay between 1.5-2.5 seconds
+        }
+
+        function askQuestion(question) {
+            chatInput.value = question;
+            sendMessage();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Focus input on load
+        chatInput.focus();
+    </script>
+</body>
+</html>
